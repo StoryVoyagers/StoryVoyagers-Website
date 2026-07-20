@@ -17,6 +17,9 @@ const form = document.getElementById('waitlist-form');
 const statusBox = document.getElementById('form-status');
 const submitBtn = document.getElementById('submit-btn');
 
+// Route user-facing strings through the site translator when active.
+const T = (s) => (window.svT ? window.svT(s) : s);
+
 function showStatus(kind, message) {
   statusBox.className = 'form-status ' + kind;
   statusBox.textContent = message;
@@ -29,16 +32,16 @@ form.addEventListener('submit', async (e) => {
   const consent = form.consent.checked;
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    showStatus('err', 'Please enter a valid email address.');
+    showStatus('err', T('Please enter a valid email address.'));
     return;
   }
   if (!consent) {
-    showStatus('err', 'Please confirm you’d like to receive updates so we can email you when the app is ready.');
+    showStatus('err', T('Please confirm you’d like to receive updates so we can email you when the app is ready.'));
     return;
   }
 
   if (!SUPABASE_ANON_KEY) {
-    showStatus('err', 'Signups aren’t open quite yet — please check back soon!');
+    showStatus('err', T('Signups aren’t open quite yet — please check back soon!'));
     console.warn('[waitlist] SUPABASE_ANON_KEY is not set in js/waitlist.js');
     return;
   }
@@ -53,7 +56,7 @@ form.addEventListener('submit', async (e) => {
   };
 
   submitBtn.disabled = true;
-  submitBtn.textContent = 'Joining…';
+  submitBtn.textContent = T('Joining…');
 
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/waitlist_signups`, {
@@ -69,19 +72,19 @@ form.addEventListener('submit', async (e) => {
 
     if (res.ok) {
       form.reset();
-      showStatus('ok', '\u{1F680} You’re on the map! We’ll email you the moment Story Voyagers is ready.');
+      showStatus('ok', '\u{1F680} ' + T('You’re on the map! We’ll email you the moment Story Voyagers is ready.'));
     } else if (res.status === 409) {
-      showStatus('ok', '✨ Good news — you’re already on the list! We’ll be in touch soon.');
+      showStatus('ok', '✨ ' + T('Good news — you’re already on the list! We’ll be in touch soon.'));
     } else {
       const body = await res.text();
       console.error('[waitlist] signup failed:', res.status, body);
-      showStatus('err', 'Something went wrong on our side. Please try again in a minute.');
+      showStatus('err', T('Something went wrong on our side. Please try again in a minute.'));
     }
   } catch (err) {
     console.error('[waitlist] network error:', err);
-    showStatus('err', 'Couldn’t reach the server. Please check your connection and try again.');
+    showStatus('err', T('Couldn’t reach the server. Please check your connection and try again.'));
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = 'Join the first voyage \u{1F680}';
+    submitBtn.textContent = T('Join the first voyage') + ' \u{1F680}';
   }
 });

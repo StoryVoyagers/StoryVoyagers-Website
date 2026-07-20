@@ -58,6 +58,18 @@ When the app launches, get the list from the Supabase dashboard (Table Editor �
 `waitlist_signups`) and email everyone with `marketing_consent = true`; the
 `notified_at` column is there to track who has been sent the launch email.
 
+## Languages (EN / ES / FR / DE)
+
+The nav has a language switcher (abbreviation + flag). The HTML is written in
+English; `js/i18n.js` swaps every visible text using the dictionaries in
+`lang/es.json`, `lang/fr.json`, `lang/de.json` (exact English string → translation).
+The choice is saved in the browser and applies across pages.
+
+**When you edit any English text in the HTML, the dictionary keys must be
+updated to match**, or that string will stay English in other languages — the
+key is the exact English text. Same when adding new text: add a line to each
+of the three JSON files.
+
 ## Deploy
 
 Any static host works (Netlify, Vercel, Cloudflare Pages, GitHub Pages): point it at this

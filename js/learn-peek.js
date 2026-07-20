@@ -39,7 +39,8 @@
     }
 
     const name = tile.querySelector('figcaption');
-    label.textContent = (name ? name.textContent + ' — ' : '') + 'inside the app';
+    const suffix = window.svT ? window.svT('inside the app') : 'inside the app';
+    label.textContent = (name ? name.textContent + ' — ' : '') + suffix;
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
