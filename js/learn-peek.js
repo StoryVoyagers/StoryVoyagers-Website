@@ -1,5 +1,9 @@
-// Hover (or tap) a learning-card tile to pop up the real in-app screenshot
-// declared in its data-shot attribute.
+// Hover (mouse) or tap (touch) a learning-card tile to pop up the real in-app
+// screenshot declared in its data-shot attribute.
+//
+// Pointer events are used so real mouse hover and touch taps stay separate —
+// mobile browsers fire *emulated* mouse events on tap, which must not run the
+// hover logic or the popup toggles itself shut.
 
 (function () {
   const tiles = document.querySelectorAll('.learn-tile[data-shot]');
@@ -16,10 +20,24 @@
   const RATIO = 780 / 1600; // screenshot aspect (width / height)
   const LABEL_H = 34;
   let activeTile = null;
+  let lastPointerType = 'mouse';
+  let openScrollY = 0;
+
+  // Track what kind of pointer the user is actually using.
+  document.addEventListener('pointerdown', (e) => {
+    lastPointerType = e.pointerType || 'mouse';
+  }, true);
 
   function show(tile) {
     activeTile = tile;
-    img.src = tile.dataset.shot;
+
+    // Never show the previously loaded screenshot while the new one loads.
+    const url = tile.dataset.shot;
+    if (img.getAttribute('src') !== url) {
+      img.removeAttribute('src');
+      img.src = url;
+    }
+
     const name = tile.querySelector('figcaption');
     label.textContent = (name ? name.textContent + ' — ' : '') + 'inside the app';
 
@@ -40,6 +58,7 @@
     peek.style.left = left + 'px';
     peek.style.top = top + 'px';
     peek.classList.add('show');
+    openScrollY = window.scrollY;
   }
 
   function hide() {
@@ -48,19 +67,37 @@
   }
 
   tiles.forEach((tile) => {
-    tile.addEventListener('mouseenter', () => show(tile));
-    tile.addEventListener('mouseleave', hide);
-    // Touch screens have no hover — tap toggles the popup instead.
+    // Real mouse hover only — emulated touch "hover" is filtered out here.
+    tile.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') show(tile);
+    });
+    tile.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') hide();
+    });
+
+    // Touch (and pen): tap toggles; tapping a different tile switches to it.
     tile.addEventListener('click', (e) => {
-      if (window.matchMedia('(hover: hover)').matches) return;
+      if (lastPointerType === 'mouse') return;
       e.stopPropagation();
-      activeTile === tile ? hide() : show(tile);
+      if (activeTile === tile) hide();
+      else show(tile);
     });
   });
 
+  // Tap/click anywhere else closes it.
   document.addEventListener('click', (e) => {
     if (activeTile && !e.target.closest('.learn-tile')) hide();
   });
-  window.addEventListener('scroll', hide, { passive: true });
-  window.addEventListener('resize', hide);
+
+  // Close on real scrolling — but tolerate the small viewport shifts mobile
+  // browsers produce when the address bar collapses or a tap nudges the page.
+  window.addEventListener('scroll', () => {
+    if (activeTile && Math.abs(window.scrollY - openScrollY) > 48) hide();
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    if (!activeTile) return;
+    if (lastPointerType === 'mouse') hide();
+    else show(activeTile); // mobile URL-bar resize: just reposition
+  });
 })();
