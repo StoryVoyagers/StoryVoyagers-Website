@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Unsubscribe — Story Voyagers</title>
+  <link rel="icon" href="assets/brand/mascot.png" />
+  <!--
+    UNSUBSCRIBE FROM OFFERS. Every offers e-mail links here as  unsubscribe.html?t=<the long number of that e-mail>.
+    Opening the page changes nothing (mail scanners open every link): the parent presses the button, and the page then asks the
+    Story Voyagers server to take that one e-mail address off the offers list. No sign-in, no key in this page, nothing else is sent.
+    It stands by itself (its own words in four languages, its own styles) so that it works wherever the site is hosted.
+  -->
+  <style>
+    :root { --cream: #fff8ee; --navy: #14213d; --button: #7e22ce; --muted: #5b6478; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+           background: var(--cream); color: var(--navy); font-family: Nunito, "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 17px; line-height: 1.55; }
+    main { width: 100%; max-width: 480px; background: #fff; border: 3px solid var(--navy); border-radius: 22px; padding: 28px 24px; box-shadow: 6px 6px 0 var(--navy); text-align: center; }
+    h1 { font-family: Fredoka, Nunito, "Segoe UI", system-ui, sans-serif; font-size: 1.6rem; line-height: 1.25; margin: 0 0 12px; text-wrap: balance; }
+    p { margin: 0 0 14px; }
+    .muted { color: var(--muted); font-size: 0.95rem; }
+    button { font: inherit; font-weight: 700; min-height: 50px; padding: 12px 22px; border-radius: 14px; border: 3px solid var(--navy); background: var(--button); color: #fff; cursor: pointer; width: 100%; margin-top: 6px; }
+    button[disabled] { opacity: 0.55; cursor: default; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+    .langs { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; }
+    .langs a { color: var(--muted); font-size: 0.9rem; min-height: 32px; display: inline-flex; align-items: center; }
+    .langs a[aria-current="true"] { color: var(--navy); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p id="body"></p>
+  <button id="go" type="button"></button>
+  <p id="note" class="muted" style="margin-top:14px"></p>
+  <nav class="langs" aria-label="Language">
+    <a href="#" data-lang="en">English</a><a href="#" data-lang="es">Español</a><a href="#" data-lang="fr">Français</a><a href="#" data-lang="de">Deutsch</a>
+  </nav>
+</main>
+<script>
+(function () {
+  var SERVER = 'https://ysvgoqcowehbietiuxyw.supabase.co/functions/v1/offers-unsubscribe';
+  var WORDS = {
+    en: { title: 'Unsubscribe from Story Voyagers offers', ask: 'Press the button and we will stop sending you offers, discounts and news, and delete your e-mail address from our list.',
+          go: 'Unsubscribe', working: 'One moment…', done: 'You are unsubscribed', doneBody: 'We have deleted your e-mail address from our offers list. You will not hear from us again.',
+          already: 'You were already unsubscribed', alreadyBody: 'Your e-mail address is not on our offers list.',
+          bad: 'This link does not work', badBody: 'Please open the unsubscribe link from the e-mail again, or write to support@storyvoyagers.org and we will take you off the list by hand.',
+          failed: 'That did not work', failedBody: 'Please check your connection and press the button again.', note: 'Nothing changes until you press the button.' },
+    es: { title: 'Darte de baja de las ofertas de Story Voyagers', ask: 'Pulsa el botón y dejaremos de enviarte ofertas, descuentos y novedades, y eliminaremos tu dirección de correo electrónico de nuestra lista.',
+          go: 'Darme de baja', working: 'Un momento…', done: 'Te has dado de baja', doneBody: 'Hemos eliminado tu dirección de correo electrónico de nuestra lista de ofertas. No volverás a recibir correos nuestros.',
+          already: 'Ya te habías dado de baja', alreadyBody: 'Tu dirección de correo electrónico no está en nuestra lista de ofertas.',
+          bad: 'Este enlace no funciona', badBody: 'Abre de nuevo el enlace de baja del correo, o escríbenos a support@storyvoyagers.org y te quitaremos de la lista a mano.',
+          failed: 'No ha funcionado', failedBody: 'Comprueba tu conexión y pulsa el botón otra vez.', note: 'No cambia nada hasta que pulses el botón.' },
+    fr: { title: 'Se désinscrire des offres de Story Voyagers', ask: 'Appuyez sur le bouton : nous cesserons de vous envoyer des offres, des réductions et des nouveautés, et nous supprimerons votre adresse e-mail de notre liste.',
+          go: 'Me désinscrire', working: 'Un instant…', done: 'Vous êtes désinscrit(e)', doneBody: 'Nous avons supprimé votre adresse e-mail de notre liste d’offres. Vous ne recevrez plus de messages de notre part.',
+          already: 'Vous étiez déjà désinscrit(e)', alreadyBody: 'Votre adresse e-mail ne figure pas sur notre liste d’offres.',
+          bad: 'Ce lien ne fonctionne pas', badBody: 'Ouvrez de nouveau le lien de désinscription de l’e-mail, ou écrivez-nous à support@storyvoyagers.org et nous vous retirerons de la liste à la main.',
+          failed: 'Cela n’a pas fonctionné', failedBody: 'Vérifiez votre connexion et appuyez de nouveau sur le bouton.', note: 'Rien ne change tant que vous n’avez pas appuyé sur le bouton.' },
+    de: { title: 'Angebote von Story Voyagers abbestellen', ask: 'Drücke den Knopf, dann schicken wir dir keine Angebote, Rabatte und Neuigkeiten mehr und löschen deine E-Mail-Adresse aus unserer Liste.',
+          go: 'Abbestellen', working: 'Einen Moment…', done: 'Du bist abgemeldet', doneBody: 'Wir haben deine E-Mail-Adresse aus unserer Angebotsliste gelöscht. Du hörst nicht mehr von uns.',
+          already: 'Du warst schon abgemeldet', alreadyBody: 'Deine E-Mail-Adresse steht nicht auf unserer Angebotsliste.',
+          bad: 'Dieser Link funktioniert nicht', badBody: 'Öffne den Abmelde-Link aus der E-Mail bitte noch einmal, oder schreib uns an support@storyvoyagers.org, dann nehmen wir dich von Hand aus der Liste.',
+          failed: 'Das hat nicht geklappt', failedBody: 'Prüfe deine Verbindung und drücke den Knopf noch einmal.', note: 'Es ändert sich nichts, bevor du den Knopf drückst.' }
+  };
+  var params = new URLSearchParams(location.search);
+  var token = (params.get('t') || '').trim();
+  var good = /^[0-9a-f]{64}$/.test(token);
+  var asked = (params.get('lang') || navigator.language || 'en').slice(0, 2).toLowerCase();
+  var lang = WORDS[asked] ? asked : 'en';
+  var state = good ? 'ask' : 'bad';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function show() {
+    var w = WORDS[lang]; document.documentElement.lang = lang; document.title = w.title;
+    var title = { ask: w.title, working: w.title, done: w.done, already: w.already, bad: w.bad, failed: w.failed }[state];
+    var body = { ask: w.ask, working: w.ask, done: w.doneBody, already: w.alreadyBody, bad: w.badBody, failed: w.failedBody }[state];
+    $('title').textContent = title; $('body').textContent = body;
+    var button = $('go'); var withButton = state === 'ask' || state === 'working' || state === 'failed';
+    button.hidden = !withButton; button.disabled = state === 'working'; button.textContent = state === 'working' ? w.working : w.go;
+    $('note').hidden = state !== 'ask'; $('note').textContent = w.note;
+    document.querySelectorAll('.langs a').forEach(function (a) { a.setAttribute('aria-current', a.dataset.lang === lang ? 'true' : 'false'); });
+  }
+
+  $('go').addEventListener('click', function () {
+    if (!good || state === 'working') return;
+    state = 'working'; show();
+    fetch(SERVER, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token }) })
+      .then(function (r) { return r.json(); })
+      .then(function (a) {
+        if (a && a.ok === true) { if (WORDS[a.language] && !params.get('lang')) lang = a.language; state = a.already ? 'already' : 'done'; }
+        else if (a && (a.reason === 'unknown_link' || a.reason === 'bad_link')) state = 'bad';
+        else state = 'failed';
+        show();
+      })
+      .catch(function () { state = 'failed'; show(); });
+  });
+  document.querySelectorAll('.langs a').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); lang = a.dataset.lang; show(); }); });
+  show();
+})();
+</script>
+</body>
+</html>
