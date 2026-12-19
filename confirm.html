@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Give your permission — Story Voyagers</title>
+  <link rel="icon" href="assets/brand/mascot.png" />
+  <!--
+    A PARENT GIVES THEIR PERMISSION. The first parental-consent e-mail links here as
+      confirm.html#r=<the request>&e=<the time it runs out>&s=<the signature the Story Voyagers database made>&l=<language>
+    (after the "#", so that none of it reaches any server's log). Opening the page changes nothing (mail scanners open every
+    link): the parent presses the button, and the page then sends those three things to the Story Voyagers server, which
+    writes the agreement only if the signature is its own and the request is still open. No sign-in, no key in this page,
+    nothing about a child, nothing else is sent. It stands by itself (its own words in four languages, its own styles).
+  -->
+  <style>
+    :root { --cream: #fff8ee; --navy: #14213d; --button: #7e22ce; --muted: #5b6478; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+           background: var(--cream); color: var(--navy); font-family: Nunito, "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 17px; line-height: 1.55; }
+    main { width: 100%; max-width: 480px; background: #fff; border: 3px solid var(--navy); border-radius: 22px; padding: 28px 24px; box-shadow: 6px 6px 0 var(--navy); text-align: center; }
+    h1 { font-family: Fredoka, Nunito, "Segoe UI", system-ui, sans-serif; font-size: 1.6rem; line-height: 1.25; margin: 0 0 12px; text-wrap: balance; }
+    p { margin: 0 0 14px; }
+    .muted { color: var(--muted); font-size: 0.95rem; }
+    button { font: inherit; font-weight: 700; min-height: 50px; padding: 12px 22px; border-radius: 14px; border: 3px solid var(--navy); background: var(--button); color: #fff; cursor: pointer; width: 100%; margin-top: 6px; }
+    button[disabled] { opacity: 0.55; cursor: default; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+    .langs { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; }
+    .langs a { color: var(--muted); font-size: 0.9rem; min-height: 32px; display: inline-flex; align-items: center; }
+    .langs a[aria-current="true"] { color: var(--navy); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p id="body"></p>
+  <button id="go" type="button"></button>
+  <p id="note" class="muted" style="margin-top:14px"></p>
+  <nav class="langs" aria-label="Language">
+    <a href="#" data-lang="en">English</a><a href="#" data-lang="es">Español</a><a href="#" data-lang="fr">Français</a><a href="#" data-lang="de">Deutsch</a>
+  </nav>
+</main>
+<script>
+(function () {
+  var SERVER = 'https://ysvgoqcowehbietiuxyw.supabase.co/functions/v1/consent-confirm';
+  var WORDS = {
+    en: { title: 'Give your permission', ask: 'You asked, in the Story Voyagers app, to add a child\'s profile. Press the button to give your permission, as described in the e-mail you received. Without it no child\'s profile is created and nothing about a child is kept.',
+          go: 'Yes, I give my permission', working: 'One moment…',
+          done: 'Thank you. Your permission is recorded.', doneBody: 'Go back to the Story Voyagers app and press "I pressed the button – continue". Tomorrow a second e-mail will confirm this and repeat how to take your permission back.',
+          already: 'Your permission was already recorded', alreadyBody: 'There is nothing more to do here. Go back to the Story Voyagers app.',
+          expired: 'This button no longer works', expiredBody: 'It worked for seven days. Open the Story Voyagers app and ask for the e-mail again.',
+          replaced: 'A newer e-mail was sent', replacedBody: 'This button belongs to an earlier e-mail. Please use the button in the newest e-mail from us, or ask for the e-mail again in the app.',
+          changed: 'Our notice has changed', changedBody: 'The wording you were sent is no longer the one in force. Open the Story Voyagers app, read the notice again and ask for a new e-mail.',
+          bad: 'This link does not work', badBody: 'Please open the button from the e-mail again. If it still does not work, write to support@storyvoyagers.org.',
+          failed: 'That did not work', failedBody: 'Please check your connection and press the button again.', note: 'Nothing is recorded until you press the button.' },
+    es: { title: 'Da tu consentimiento', ask: 'Pediste, en la app Story Voyagers, añadir el perfil de un niño o una niña. Pulsa el botón para dar tu consentimiento, tal como se describe en el correo que recibiste. Sin él no se crea ningún perfil y no se guarda nada sobre ningún niño o niña.',
+          go: 'Sí, doy mi consentimiento', working: 'Un momento…',
+          done: 'Gracias. Tu consentimiento ha quedado registrado.', doneBody: 'Vuelve a la app Story Voyagers y pulsa «Ya pulsé el botón: continuar». Mañana un segundo correo lo confirmará y repetirá cómo retirar tu consentimiento.',
+          already: 'Tu consentimiento ya estaba registrado', alreadyBody: 'No tienes que hacer nada más aquí. Vuelve a la app Story Voyagers.',
+          expired: 'Este botón ya no funciona', expiredBody: 'Funcionaba durante siete días. Abre la app Story Voyagers y pide el correo otra vez.',
+          replaced: 'Se envió un correo más reciente', replacedBody: 'Este botón pertenece a un correo anterior. Usa el botón del correo más reciente, o pide el correo otra vez en la app.',
+          changed: 'Nuestro aviso ha cambiado', changedBody: 'El texto que recibiste ya no es el vigente. Abre la app Story Voyagers, lee el aviso de nuevo y pide un correo nuevo.',
+          bad: 'Este enlace no funciona', badBody: 'Abre de nuevo el botón del correo. Si sigue sin funcionar, escribe a support@storyvoyagers.org.',
+          failed: 'No ha funcionado', failedBody: 'Comprueba tu conexión y pulsa el botón otra vez.', note: 'No se registra nada hasta que pulses el botón.' },
+    fr: { title: 'Donnez votre accord', ask: 'Vous avez demandé, dans l’application Story Voyagers, à ajouter le profil d’un enfant. Appuyez sur le bouton pour donner votre accord, tel qu’il est décrit dans l’e-mail que vous avez reçu. Sans lui, aucun profil d’enfant n’est créé et rien n’est conservé sur un enfant.',
+          go: 'Oui, je donne mon accord', working: 'Un instant…',
+          done: 'Merci. Votre accord est enregistré.', doneBody: 'Revenez dans l’application Story Voyagers et appuyez sur « J’ai appuyé sur le bouton – continuer ». Demain, un second e-mail le confirmera et rappellera comment retirer votre accord.',
+          already: 'Votre accord était déjà enregistré', alreadyBody: 'Il n’y a plus rien à faire ici. Revenez dans l’application Story Voyagers.',
+          expired: 'Ce bouton ne fonctionne plus', expiredBody: 'Il fonctionnait pendant sept jours. Ouvrez l’application Story Voyagers et demandez de nouveau l’e-mail.',
+          replaced: 'Un e-mail plus récent a été envoyé', replacedBody: 'Ce bouton appartient à un e-mail précédent. Utilisez le bouton de notre e-mail le plus récent, ou demandez de nouveau l’e-mail dans l’application.',
+          changed: 'Notre avis a changé', changedBody: 'Le texte que vous avez reçu n’est plus celui en vigueur. Ouvrez l’application Story Voyagers, relisez l’avis et demandez un nouvel e-mail.',
+          bad: 'Ce lien ne fonctionne pas', badBody: 'Ouvrez de nouveau le bouton de l’e-mail. S’il ne fonctionne toujours pas, écrivez à support@storyvoyagers.org.',
+          failed: 'Cela n’a pas fonctionné', failedBody: 'Vérifiez votre connexion et appuyez de nouveau sur le bouton.', note: 'Rien n’est enregistré tant que vous n’avez pas appuyé sur le bouton.' },
+    de: { title: 'Gib deine Einwilligung', ask: 'Du hast in der Story-Voyagers-App darum gebeten, ein Kinderprofil anzulegen. Tippe auf die Schaltfläche, um einzuwilligen, so wie es in der E-Mail an dich beschrieben ist. Ohne deine Einwilligung wird kein Kinderprofil angelegt und nichts über ein Kind gespeichert.',
+          go: 'Ja, ich willige ein', working: 'Einen Moment…',
+          done: 'Danke. Deine Einwilligung ist gespeichert.', doneBody: 'Geh zurück in die Story-Voyagers-App und tippe auf „Ich habe getippt – weiter“. Morgen bestätigt eine zweite E-Mail das und wiederholt, wie du deine Einwilligung widerrufen kannst.',
+          already: 'Deine Einwilligung war schon gespeichert', alreadyBody: 'Hier ist nichts mehr zu tun. Geh zurück in die Story-Voyagers-App.',
+          expired: 'Diese Schaltfläche funktioniert nicht mehr', expiredBody: 'Sie hat sieben Tage lang funktioniert. Öffne die Story-Voyagers-App und bitte noch einmal um die E-Mail.',
+          replaced: 'Es wurde eine neuere E-Mail gesendet', replacedBody: 'Diese Schaltfläche gehört zu einer früheren E-Mail. Nimm die Schaltfläche in unserer neuesten E-Mail oder bitte in der App noch einmal um die E-Mail.',
+          changed: 'Unser Hinweis hat sich geändert', changedBody: 'Der Text, den du bekommen hast, gilt nicht mehr. Öffne die Story-Voyagers-App, lies den Hinweis noch einmal und bitte um eine neue E-Mail.',
+          bad: 'Dieser Link funktioniert nicht', badBody: 'Öffne die Schaltfläche aus der E-Mail bitte noch einmal. Wenn es dann immer noch nicht geht, schreib an support@storyvoyagers.org.',
+          failed: 'Das hat nicht geklappt', failedBody: 'Prüfe deine Verbindung und tippe noch einmal auf die Schaltfläche.', note: 'Es wird nichts gespeichert, bevor du auf die Schaltfläche tippst.' }
+  };
+  // (what the e-mail's button carried, read from after the "#": it is never part of a request for this page)
+  var params = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+  var r = (params.get('r') || '').trim().toLowerCase(), e = (params.get('e') || '').trim(), s = (params.get('s') || '').trim().toLowerCase();
+  var good = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(r) && /^\d{9,12}$/.test(e) && /^[0-9a-f]{64}$/.test(s);
+  var asked = (params.get('l') || navigator.language || 'en').slice(0, 2).toLowerCase();
+  var lang = WORDS[asked] ? asked : 'en';
+  var state = good ? 'ask' : 'bad';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function show() {
+    var w = WORDS[lang]; document.documentElement.lang = lang; document.title = w.title + ' — Story Voyagers';
+    var title = { ask: w.title, working: w.title, done: w.done, already: w.already, expired: w.expired, replaced: w.replaced, changed: w.changed, bad: w.bad, failed: w.failed }[state];
+    var body = { ask: w.ask, working: w.ask, done: w.doneBody, already: w.alreadyBody, expired: w.expiredBody, replaced: w.replacedBody, changed: w.changedBody, bad: w.badBody, failed: w.failedBody }[state];
+    $('title').textContent = title; $('body').textContent = body;
+    var button = $('go'); var withButton = state === 'ask' || state === 'working' || state === 'failed';
+    button.hidden = !withButton; button.disabled = state === 'working'; button.textContent = state === 'working' ? w.working : w.go;
+    $('note').hidden = state !== 'ask'; $('note').textContent = w.note;
+    document.querySelectorAll('.langs a').forEach(function (a) { a.setAttribute('aria-current', a.dataset.lang === lang ? 'true' : 'false'); });
+  }
+
+  $('go').addEventListener('click', function () {
+    if (!good || state === 'working') return;
+    state = 'working'; show();
+    fetch(SERVER, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ r: r, e: e, s: s }), referrerPolicy: 'no-referrer' })
+      .then(function (res) { return res.json(); })
+      .then(function (a) {
+        var known = { confirmed: 'done', already: 'already', expired: 'expired', replaced: 'replaced', changed: 'changed', invalid: 'bad' };
+        state = (a && known[a.state]) || 'failed';
+        show();
+      })
+      .catch(function () { state = 'failed'; show(); });
+  });
+  document.querySelectorAll('.langs a').forEach(function (a) { a.addEventListener('click', function (ev) { ev.preventDefault(); lang = a.dataset.lang; show(); }); });
+  show();
+})();
+</script>
+</body>
+</html>
